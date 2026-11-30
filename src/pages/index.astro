@@ -22,13 +22,13 @@ const features = [
 
 const steps = [
   { title: 'Image your own disc', text: 'Make an .iso or .bin/.cue of a disc you own. UPP never downloads games.' },
-  { title: 'Add it to the library', text: 'Add, scan a folder or drag & drop. UPP tells you exactly which release you have.' },
+  { title: 'Add it to the library', text: 'Add disc images, scan a folder or drop it on the window. UPP tells you exactly which release you have.' },
   { title: 'Install the port', text: 'Unpack the port from its project page and drop the folder on the window.' },
-  { title: 'Press Play', text: 'Check the options, press Play. The port starts with your disc and your settings.' },
+  { title: 'Press Play', text: 'A green dot means Ready. Check the options, press Play: the port starts with your disc and your settings.' },
 ];
 
 const gallery = [
-  { src: shotOptions, title: 'Options', text: 'Per-game settings, saved instantly.' },
+  { src: shotOptions, title: 'Options', text: 'Each one explains itself, saved instantly.' },
   { src: shotControls, title: 'Controls', text: 'Pads just work; keys are remappable.' },
   { src: shotSaves, title: 'Saves', text: 'Backups before every change.' },
 ];
@@ -56,7 +56,6 @@ const gallery = [
     </div>
     <div class="container">
       <figure class="hero-shot frame">
-        <div class="chrome" aria-hidden="true"><span></span><span></span><span></span><em>UnifiedPortProject {site.version}</em></div>
         <Image src={shotReady} alt="The UnifiedPortProject launcher showing Samurai Warriors 2: Empires ready to play" widths={[640, 1180]} sizes="(max-width: 1180px) 100vw, 1100px" loading="eager" />
       </figure>
     </div>
@@ -247,7 +246,7 @@ const gallery = [
   .pill :global(svg) { width: 14px; height: 14px; }
   h1 { margin-bottom: 24px; }
   .grad {
-    background: linear-gradient(100deg, var(--accent), #ff8a5c);
+    background: linear-gradient(100deg, var(--accent) 10%, #ff9566 90%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -264,17 +263,20 @@ const gallery = [
   .hero-note :global(svg) { width: 16px; height: 16px; }
 
   .hero-shot { position: relative; margin: 64px auto 0; max-width: 1100px; }
-  .chrome {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    height: 34px;
-    padding: 0 14px;
-    background: #1b1b21;
-    border-bottom: 1px solid #2b2b33;
+  .hero-shot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 1;
+    padding: 1px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 40%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
-  .chrome span { width: 11px; height: 11px; border-radius: 50%; background: #3a3a44; }
-  .chrome em { margin-left: 10px; font-style: normal; font-size: 0.75rem; color: #8a8a95; }
+  .hero-shot { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 40px 120px -40px rgb(229 83 61 / 0.35), var(--shadow); }
 
   .facts {
     display: grid;

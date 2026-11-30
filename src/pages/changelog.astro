@@ -6,6 +6,22 @@ import { site } from '../site';
   <ol class="timeline">
     <li>
       <div class="when">
+        <span class="badge badge-amber">Upcoming</span>
+        <span>Not released yet</span>
+      </div>
+      <div class="prose entry">
+        <h2>A new look for the launcher</h2>
+        <h3>For players</h3>
+        <ul>
+          <li>A header with <em>Add disc images…</em> and a menu, a game list with each game's status, and a page per game with its tile, details and a large <strong>PLAY</strong> button.</li>
+          <li>Tabs, and the pages laid out in cards. Each option says what it does under its name.</li>
+          <li>Games are shown with their initials on a colour: the launcher ships no game artwork.</li>
+          <li>Nothing changes in what the launcher does or in your data.</li>
+        </ul>
+      </div>
+    </li>
+    <li>
+      <div class="when">
         <span class="badge badge-accent">Latest</span>
         <time datetime="2026-11-29">29 Nov 2026</time>
       </div>
@@ -38,6 +54,7 @@ import { site } from '../site';
 
 <style>
   .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline > li + li { margin-top: 56px; padding-top: 56px; border-top: 1px solid var(--border); }
   .timeline > li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 40px; }
   .when { display: grid; gap: 8px; align-content: start; justify-items: start; padding-top: 6px; color: var(--muted); font-size: 0.9rem; }
   .entry h2 { margin-top: 0; }

@@ -1,0 +1,156 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site, url } from '../site';
+
+const trim = (p: string) => p.replace(/\/$/, '');
+const path = trim(Astro.url.pathname);
+const home = trim(url('/'));
+const isActive = (href: string) => {
+  const h = trim(href);
+  return h === home ? path === home : path.startsWith(h);
+};
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href={url('/')} aria-label={`${site.name} home`}>
+      <Logo />
+      <span>Unified<b>Port</b>Project</span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <a class="btn btn-primary nav-cta-mobile" href={site.releases}>
+        <Icon name="download" /> Download {site.version}
+      </a>
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle colour theme">
+        <Icon name="sun" class="i-sun" />
+        <Icon name="moon" class="i-moon" />
+      </button>
+      <a class="icon-btn" href={site.repo} aria-label="Source code on GitHub"><Icon name="github" /></a>
+      <a class="btn btn-primary cta" href={site.releases}><Icon name="download" /> Download</a>
+      <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const current = () =>
+      root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    toggle?.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('upp-theme', next); } catch {}
+    });
+    const menu = document.getElementById('menu-toggle');
+    const nav = document.getElementById('site-nav');
+    menu?.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menu.setAttribute('aria-expanded', String(open));
+    });
+  })();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 68px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    font-size: 1.02rem;
+    flex: none;
+  }
+  .brand b { font-weight: 700; }
+  .nav { flex: 1; }
+  .nav ul {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav a:not(.btn) {
+    display: block;
+    padding: 7px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-soft);
+    font-size: 0.93rem;
+    font-weight: 500;
+  }
+  .nav a:not(.btn):hover { color: var(--text); background: var(--surface-2); }
+  .nav a[aria-current='page'] { color: var(--text); background: var(--surface-2); }
+  .nav-cta-mobile { display: none; }
+  .actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn :global(svg) { width: 20px; height: 20px; }
+  .cta { height: 38px; padding: 0 16px; margin-left: 6px; font-size: 0.9rem; }
+  .menu-btn { display: none; }
+
+  :global(.i-sun) { display: none; }
+  :global([data-theme='light']) :global(.i-sun) { display: block; }
+  :global([data-theme='light']) :global(.i-moon) { display: none; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='dark'])) :global(.i-sun) { display: block; }
+    :global(:root:not([data-theme='dark'])) :global(.i-moon) { display: none; }
+  }
+
+  @media (max-width: 920px) {
+    .menu-btn { display: inline-grid; }
+    .cta { display: none; }
+    .nav {
+      display: none;
+      position: absolute;
+      top: 68px;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px var(--gutter) 20px;
+    }
+    .nav.open { display: block; }
+    .nav ul { flex-direction: column; gap: 2px; margin-bottom: 14px; }
+    .nav a:not(.btn) { padding: 12px; font-size: 1rem; }
+    .nav-cta-mobile { display: flex; width: 100%; }
+  }
+</style>

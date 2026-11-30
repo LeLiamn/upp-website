@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../site';
+---
+<Base title="Page not found">
+  <section class="container nf">
+    <p class="eyebrow">404</p>
+    <h1>Disc not recognised.</h1>
+    <p class="lead">This page doesn't exist — or it moved.</p>
+    <a class="btn btn-primary" href={url('/')}>Back to the overview</a>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: 140px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .nf .lead { margin-bottom: 28px; }
+</style>

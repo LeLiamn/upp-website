@@ -1,0 +1,45 @@
+---
+import Page from '../layouts/Page.astro';
+import { site } from '../site';
+---
+<Page title="Changelog" eyebrow="Releases" lead="What changed for players and for port projects in each version.">
+  <ol class="timeline">
+    <li>
+      <div class="when">
+        <span class="badge badge-accent">Latest</span>
+        <time datetime="2026-11-29">29 Nov 2026</time>
+      </div>
+      <div class="prose entry">
+        <h2>0.1.0 — First release</h2>
+
+        <h3>For players</h3>
+        <ul>
+          <li><strong>Library of your own discs.</strong> Add disc images (ISO, BIN/CUE) or scan folders; the launcher recognises the platform, serial, version and exact release, and can check the dump against Redump.</li>
+          <li><strong>One page per game</strong>: your copy, the port, options, controls, saves and the releases the launcher knows.</li>
+          <li><strong>Port install</strong>: <em>Install from a folder…</em> or drop the port's folder on the window. A newer release replaces the old one; saves and options are kept.</li>
+          <li><strong>Options and quality-of-life toggles</strong> described by each project; options not implemented yet are shown as <em>planned</em>.</li>
+          <li><strong>Controls</strong> (keyboard keys of the pad) and <strong>Saves</strong> (backups, restore, delete with a backup first) for ports built on UPP's runtime.</li>
+          <li><strong>Portable package</strong>: unpack anywhere; with <code>portable.txt</code> all your data stays next to the launcher.</li>
+          <li>Games: Samurai Warriors 2: Empires (Europe, SLES-54624 v1.00), port in progress (SW2EPC).</li>
+        </ul>
+
+        <h3>For port projects</h3>
+        <ul>
+          <li><code>upp_runtime</code>: the library a port links with (PS2 threads, vblank, pads, audio, saves, the GS on the CPU or the GPU, MPEG-2/PSS movies, SPU2 sound).</li>
+          <li><code>upp-port.json</code> next to a port's executable names its game and version for the launcher.</li>
+          <li><code>upp-cli install-port</code>, <code>gs-trace</code> and <code>spu2-trace</code>.</li>
+          <li>The launch file names the launcher's manifest folders (<code>paths.games</code>), so an installed port no longer needs a <code>games</code> folder of its own.</li>
+        </ul>
+        <p><a href={site.releases}>Download 0.1.0 →</a></p>
+      </div>
+    </li>
+  </ol>
+</Page>
+
+<style>
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline > li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 40px; }
+  .when { display: grid; gap: 8px; align-content: start; justify-items: start; padding-top: 6px; color: var(--muted); font-size: 0.9rem; }
+  .entry h2 { margin-top: 0; }
+  @media (max-width: 720px) { .timeline > li { grid-template-columns: 1fr; gap: 12px; } }
+</style>

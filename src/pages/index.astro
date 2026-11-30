@@ -1,0 +1,423 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import GameCard from '../components/GameCard.astro';
+import { site, games, url } from '../site';
+
+import shotReady from '../assets/screens/05-ready.png';
+import shotDisc from '../assets/screens/02-disc-added.png';
+import shotOptions from '../assets/screens/06-options.png';
+import shotControls from '../assets/screens/07-controls.png';
+import shotSaves from '../assets/screens/08-saves.png';
+
+const features = [
+  { icon: 'disc', title: 'Recognises your copy', text: 'Reads ISO and BIN/CUE images, finds the platform, serial, version and video mode, and fingerprints the boot executable to tell the exact release — or a modified copy — apart.' },
+  { icon: 'shield', title: 'Verifies your dump', text: 'Optionally compares the whole image with Redump (CRC32, MD5, SHA-1) in the background, so you know you are playing from a good dump.' },
+  { icon: 'sliders', title: 'Options & quality of life', text: 'Each project describes its own options — widescreen, fast loading, 60 Hz — and the launcher hands them to the port at start-up. Upcoming ones are marked planned.' },
+  { icon: 'package', title: 'One-click port install', text: 'Drop a port release on the window. It is checked, copied next to the launcher and updated in place; your saves and options are kept.' },
+  { icon: 'gamepad', title: 'Controls & saves', text: 'Gamepads work out of the box, keyboard keys are remappable, and every save change is backed up first, so nothing is ever lost.' },
+  { icon: 'puzzle', title: 'Any number of projects', text: 'A game is a single JSON manifest. Adding a project needs no launcher code; platforms and image formats are plug-in modules of the core.' },
+];
+
+const steps = [
+  { title: 'Image your own disc', text: 'Make an .iso or .bin/.cue of a disc you own. UPP never downloads games.' },
+  { title: 'Add it to the library', text: 'Add, scan a folder or drag & drop. UPP tells you exactly which release you have.' },
+  { title: 'Install the port', text: 'Unpack the port from its project page and drop the folder on the window.' },
+  { title: 'Press Play', text: 'Check the options, press Play. The port starts with your disc and your settings.' },
+];
+
+const gallery = [
+  { src: shotOptions, title: 'Options', text: 'Per-game settings, saved instantly.' },
+  { src: shotControls, title: 'Controls', text: 'Pads just work; keys are remappable.' },
+  { src: shotSaves, title: 'Saves', text: 'Backups before every change.' },
+];
+---
+<Base>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <a class="pill" href={url('/changelog/')}>
+        <span class="badge badge-accent badge-plain">New</span>
+        Version {site.version} — the first release is out
+        <Icon name="arrow" />
+      </a>
+      <h1>Your discs.<br /><span class="grad">Native PC ports.</span><br />One launcher.</h1>
+      <p class="lead">
+        UnifiedPortProject gives every decompilation project the same polished experience: add an
+        image of your own disc, see exactly which release you own, set the options and press Play.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href={site.releases}><Icon name="download" /> Download for Windows &amp; Linux</a>
+        <a class="btn btn-ghost" href={url('/guide/')}><Icon name="book" /> Read the player guide</a>
+      </div>
+      <p class="hero-note"><Icon name="ban" /> No game files included — bring your own disc.</p>
+    </div>
+    <div class="container">
+      <figure class="hero-shot frame">
+        <div class="chrome" aria-hidden="true"><span></span><span></span><span></span><em>UnifiedPortProject {site.version}</em></div>
+        <Image src={shotReady} alt="The UnifiedPortProject launcher showing Samurai Warriors 2: Empires ready to play" widths={[640, 1180]} sizes="(max-width: 1180px) 100vw, 1100px" loading="eager" />
+      </figure>
+    </div>
+    <div class="container facts">
+      <div><strong>ISO · BIN/CUE</strong><span>Disc image formats</span></div>
+      <div><strong>Redump</strong><span>Dump verification</span></div>
+      <div><strong>Windows · Linux</strong><span>Portable, nothing installed</span></div>
+      <div><strong>JSON manifests</strong><span>Open to every project</span></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">What it does</p>
+        <h2>Everything a port needs around it, done once and done right.</h2>
+        <p class="lead">Ports focus on the game. The launcher handles your library, your copy, your settings and your saves — the same way for every project.</p>
+      </div>
+      <div class="features">
+        {features.map((f) => (
+          <article class="feature">
+            <div class="feature-icon"><Icon name={f.icon} /></div>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section how" id="how">
+    <div class="container how-grid">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2>From your shelf to playing in four steps.</h2>
+        <ol class="steps">
+          {steps.map((s, i) => (
+            <li>
+              <span class="num">{i + 1}</span>
+              <div><h3>{s.title}</h3><p>{s.text}</p></div>
+            </li>
+          ))}
+        </ol>
+        <a class="link-arrow" href={url('/guide/')}>Full walkthrough with screenshots <Icon name="arrow" /></a>
+      </div>
+      <figure class="frame side-shot">
+        <Image src={shotDisc} alt="A disc image added and identified as Europe SLES-54624 v1.00" widths={[600, 1180]} sizes="(max-width: 900px) 100vw, 560px" />
+      </figure>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" id="tour">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">A closer look</p>
+        <h2>One page per game. Everything in its place.</h2>
+      </div>
+      <div class="gallery">
+        {gallery.map((g) => (
+          <figure>
+            <div class="frame"><Image src={g.src} alt={`${g.title} page of the launcher`} widths={[480, 960]} sizes="(max-width: 820px) 100vw, 360px" /></div>
+            <figcaption><strong>{g.title}</strong> {g.text}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Games -->
+  <section class="section" id="games">
+    <div class="container">
+      <div class="section-head row">
+        <div>
+          <p class="eyebrow">Supported games</p>
+          <h2>Ports in the launcher</h2>
+          <p class="lead">Each game comes from an independent decompilation project. More arrive as projects join.</p>
+        </div>
+        <a class="btn btn-ghost" href={url('/games/')}>All games <Icon name="arrow" /></a>
+      </div>
+      {games.map((g) => <GameCard game={g} />)}
+    </div>
+  </section>
+
+  <!-- Developers -->
+  <section class="section" id="developers">
+    <div class="container dev-grid">
+      <div>
+        <p class="eyebrow">For port projects</p>
+        <h2>Bring your decompilation to every player.</h2>
+        <p class="lead">Write one manifest, read one launch file. Or link <code>upp_runtime</code> and get the window, video, audio, pads, saves, threads and frame pacing for free.</p>
+        <ul class="checks">
+          <li><Icon name="check" /><span>A small, language-agnostic port contract</span></li>
+          <li><Icon name="check" /><span>Release matching by serial and boot SHA-1</span></li>
+          <li><Icon name="check" /><span>Options declared in JSON, shown as <em>planned</em> until implemented</span></li>
+          <li><Icon name="check" /><span><code>upp-cli</code> to identify, verify, install and launch from scripts</span></li>
+        </ul>
+        <a class="btn btn-primary" href={url('/developers/')}><Icon name="code" /> Developer overview</a>
+      </div>
+      <div class="code-card">
+        <div class="code-head"><span>games/sw2e/game.json</span></div>
+<pre><code><span class="t-k">"id"</span>: <span class="t-s">"sw2e"</span>,
+<span class="t-k">"platform"</span>: <span class="t-s">"ps2"</span>,
+<span class="t-k">"releases"</span>: [{'{'}
+  <span class="t-k">"serial"</span>: <span class="t-s">"SLES-54624"</span>,
+  <span class="t-k">"boot_sha1"</span>: <span class="t-s">"346e805e…55020d"</span>,
+  <span class="t-k">"supported"</span>: <span class="t-n">true</span>
+{'}'}],
+<span class="t-k">"port"</span>: {'{'}
+  <span class="t-k">"executable"</span>: {'{'} <span class="t-k">"windows"</span>: <span class="t-s">"sw2epc.exe"</span> {'}'},
+  <span class="t-k">"arguments"</span>: [<span class="t-s">"--launch-file"</span>, <span class="t-s">"${'{'}config{'}'}"</span>],
+  <span class="t-k">"runtime"</span>: <span class="t-s">"upp"</span>
+{'}'}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ground rules -->
+  <section class="section" id="rules">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Ground rules</p>
+        <h2>Preservation, done the clean way.</h2>
+      </div>
+      <div class="rules">
+        <div class="card"><Icon name="ban" /><h3>No game files. Ever.</h3><p>No executables, assets, disc images or BIOS — not in the launcher, not in any port.</p></div>
+        <div class="card"><Icon name="shield" /><h3>No circumvention</h3><p>No copy-protection bypass and no links to game files. You play from a disc you own.</p></div>
+        <div class="card"><Icon name="check" /><h3>Verified data only</h3><p>Checksums are added to manifests only once verified against a real disc or redump.org.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div class="container"><div class="cta-inner">
+      <div>
+        <h2>Ready to play your collection?</h2>
+        <p>Portable zip for {site.platforms.join(' and ')}. Unpack anywhere, nothing is installed.</p>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href={site.releases}><Icon name="download" /> Download {site.version}</a>
+        <a class="btn btn-ghost" href={site.repo}><Icon name="github" /> View source</a>
+      </div>
+    </div></div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(56px, 9vw, 104px);
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    inset: -10% 0 auto;
+    height: 900px;
+    background: var(--glow);
+    pointer-events: none;
+  }
+  .glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(55% 45% at 50% 20%, #000, transparent);
+    opacity: 0.5;
+  }
+  .hero-inner { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .hero-inner .lead { margin-inline: auto; margin-bottom: 32px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 14px 5px 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    text-decoration: none;
+    margin-bottom: 28px;
+  }
+  .pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .pill :global(svg) { width: 14px; height: 14px; }
+  h1 { margin-bottom: 24px; }
+  .grad {
+    background: linear-gradient(100deg, var(--accent), #ff8a5c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 0.87rem;
+    color: var(--muted);
+  }
+  .hero-note :global(svg) { width: 16px; height: 16px; }
+
+  .hero-shot { position: relative; margin: 64px auto 0; max-width: 1100px; }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    background: #1b1b21;
+    border-bottom: 1px solid #2b2b33;
+  }
+  .chrome span { width: 11px; height: 11px; border-radius: 50%; background: #3a3a44; }
+  .chrome em { margin-left: 10px; font-style: normal; font-size: 0.75rem; color: #8a8a95; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    max-width: 1100px;
+    margin: 48px auto clamp(64px, 9vw, 104px);
+    padding: 0;
+  }
+  .facts div { background: var(--bg); padding: 20px 22px; display: grid; gap: 2px; }
+  .facts strong { font-size: 0.98rem; font-weight: 650; }
+  .facts span { font-size: 0.85rem; color: var(--muted); }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .feature {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .feature:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .feature-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .feature-icon :global(svg) { width: 22px; height: 22px; }
+  .feature p { color: var(--text-soft); font-size: 0.95rem; margin: 0; }
+
+  .how { background: var(--bg-soft); }
+  .how-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+  .steps { list-style: none; padding: 0; margin: 32px 0; display: grid; gap: 22px; }
+  .steps li { display: flex; gap: 18px; }
+  .steps h3 { margin-bottom: 4px; }
+  .steps p { margin: 0; color: var(--text-soft); font-size: 0.95rem; }
+  .num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-weight: 650;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .link-arrow :global(svg) { width: 16px; height: 16px; transition: transform 0.15s; }
+  .link-arrow:hover :global(svg) { transform: translateX(3px); }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .gallery figure { margin: 0; }
+  .gallery figcaption { margin-top: 14px; color: var(--muted); font-size: 0.92rem; }
+  .gallery figcaption strong { color: var(--text); margin-right: 4px; }
+
+  .section-head.row {
+    max-width: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .section-head.row .lead { margin: 0; }
+
+  .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .checks { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 10px; color: var(--text-soft); }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; }
+  .checks :global(svg) { width: 18px; height: 18px; color: var(--green); flex: none; margin-top: 4px; }
+  .code-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .code-head {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--surface);
+  }
+  .code-card pre { border: 0; border-radius: 0; margin: 0; padding: 20px; background: transparent; font-size: 0.82rem; }
+  .t-k { color: var(--text); }
+  .t-s { color: var(--green); }
+  .t-n { color: var(--amber); }
+
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .rules :global(svg) { width: 24px; height: 24px; color: var(--accent); margin-bottom: 16px; }
+  .rules p { margin: 0; color: var(--text-soft); font-size: 0.95rem; }
+
+  .cta-band { padding: 0 0 clamp(64px, 9vw, 104px); }
+  .cta-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding-block: 48px;
+    padding-inline: clamp(24px, 5vw, 56px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--glow), var(--surface);
+  }
+  .cta-inner h2 { margin-bottom: 8px; }
+  .cta-inner p { margin: 0; color: var(--text-soft); }
+
+  @media (max-width: 960px) {
+    .features, .rules { grid-template-columns: 1fr 1fr; }
+    .how-grid, .dev-grid { grid-template-columns: 1fr; gap: 40px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 820px) {
+    .gallery { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .features, .rules { grid-template-columns: 1fr; }
+    .section-head.row { flex-direction: column; align-items: flex-start; }
+    .hero-ctas { width: 100%; }
+    .hero-ctas .btn { width: 100%; }
+  }
+</style>

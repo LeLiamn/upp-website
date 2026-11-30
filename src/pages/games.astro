@@ -1,0 +1,24 @@
+---
+import Page from '../layouts/Page.astro';
+import GameCard from '../components/GameCard.astro';
+import { games, url } from '../site';
+---
+<Page
+  title="Games"
+  eyebrow="Supported games"
+  lead="Every game in the launcher comes from an independent decompilation project and runs from your own copy. The launcher recognises each listed release by its serial and boot executable."
+>
+  <div class="list">
+    {games.map((g) => <GameCard game={g} detailed />)}
+  </div>
+
+  <div class="callout join">
+    <strong>Working on a decompilation?</strong> Adding a game takes one JSON manifest and no launcher
+    code. See the <a href={url('/developers/')}>developer overview</a>.
+  </div>
+</Page>
+
+<style>
+  .list { display: grid; gap: 24px; margin-bottom: 40px; }
+  .join a { color: var(--accent); }
+</style>

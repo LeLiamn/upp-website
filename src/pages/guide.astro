@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import { site } from '../site';
+
+import s01 from '../assets/screens/01-first-start.png';
+import s02 from '../assets/screens/02-disc-added.png';
+import s03 from '../assets/screens/03-all-my-discs.png';
+import s04 from '../assets/screens/04-install-port.png';
+import s05 from '../assets/screens/05-ready.png';
+import s06 from '../assets/screens/06-options.png';
+import s07 from '../assets/screens/07-controls.png';
+import s08 from '../assets/screens/08-saves.png';
+import s09 from '../assets/screens/09-releases.png';
+import s10 from '../assets/screens/10-about.png';
+
+const toc = [
+  { id: 'install', label: '1. Install the launcher' },
+  { id: 'disc', label: '2. Add your disc' },
+  { id: 'port', label: '3. Install the port' },
+  { id: 'play', label: '4. Play' },
+  { id: 'options', label: '5. Options' },
+  { id: 'controls', label: '6. Controls' },
+  { id: 'saves', label: '7. Saves' },
+  { id: 'releases', label: '8. Releases' },
+  { id: 'cli', label: 'Command line' },
+];
+---
+<Page
+  title="Player guide"
+  eyebrow="Getting started"
+  lead="From the downloaded launcher to playing, page by page. The screenshots come from a demo install with made-up data."
+  toc={toc}
+>
+  <article class="prose">
+    <h2 id="install">1. Install the launcher</h2>
+    <p>
+      Unpack <code>UnifiedPortProject-{site.version}-windows-x64.zip</code> (or the Linux package)
+      anywhere and start <code>UnifiedPortProject</code>. Nothing is installed in the system: with
+      the <code>portable.txt</code> file of the package, all your data stays in a <code>user</code>
+      folder next to the launcher. Delete <code>portable.txt</code> to keep it in
+      <code>%APPDATA%\UnifiedPortProject</code> instead.
+    </p>
+    <p>On the first start, the games the launcher knows are listed on the left, with no copy yet.</p>
+    <figure class="frame"><Image src={s01} alt="First start: the game list with no copy yet" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="disc">2. Add your disc</h2>
+    <p>
+      Make an image of <strong>your own</strong> disc (<code>.iso</code>, or <code>.bin</code> +
+      <code>.cue</code>), then choose <em>Add disc images…</em>, <em>Scan a folder…</em>, or drop the
+      image on the window. The launcher reads it and tells you which release you have.
+      <em>Check against Redump</em> reads the whole image and compares it with the known good dump
+      (about a minute for a DVD).
+    </p>
+    <figure class="frame"><Image src={s02} alt="A disc added and identified" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+    <p><em>All my discs</em> lists every image you added, recognised or not — right-click a row for more.</p>
+    <figure class="frame"><Image src={s03} alt="All my discs" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="port">3. Install the port</h2>
+    <p>
+      Download the port's release from its project page, unpack it, then click <em>Install from a
+      folder…</em> and pick the unpacked folder — or drop the folder on the window. The launcher
+      checks it is this game's port and shows what it will install.
+    </p>
+    <figure class="frame"><Image src={s04} alt="The install port dialog" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+    <div class="callout">
+      <strong>Updating is the same gesture.</strong> Install the newer release the same way: it
+      replaces the old one, and your saves and options are kept. <em>Uninstall…</em> removes the port only.
+    </div>
+
+    <h2 id="play">4. Play</h2>
+    <p>The game is <strong>Ready</strong>: press <strong>PLAY</strong>.</p>
+    <figure class="frame"><Image src={s05} alt="The game ready to play" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="options">5. Options</h2>
+    <p>
+      Options are saved at once and passed to the port when it starts. Hover <em>(?)</em> for what
+      each one does. Options marked <span class="badge badge-amber">planned</span> are coming in a
+      later version of the port.
+    </p>
+    <figure class="frame"><Image src={s06} alt="The options page" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="controls">6. Controls</h2>
+    <p>
+      Gamepads work without any setting. For the keyboard, click a key and press the new one
+      (<kbd>Esc</kbd> cancels). Keys used twice are shown in amber.
+    </p>
+    <figure class="frame"><Image src={s07} alt="The controls page" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="saves">7. Saves</h2>
+    <p>
+      Your saves, with backups kept by the launcher. Deleting or restoring a save backs it up first,
+      so nothing is lost. Close the game before restoring or deleting.
+    </p>
+    <figure class="frame"><Image src={s08} alt="The saves page" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="releases">8. Releases</h2>
+    <p>The releases the launcher knows for the game, and which ones the port supports.</p>
+    <figure class="frame"><Image src={s09} alt="The releases page" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+    <p><em>Help › About</em> shows the version and where your data is.</p>
+    <figure class="frame"><Image src={s10} alt="The about dialog" widths={[760, 1180]} sizes="(max-width: 800px) 100vw, 760px" /></figure>
+
+    <h2 id="cli">Command line</h2>
+    <p><code>upp-cli</code> does the same from a terminal:</p>
+<pre><code>upp-cli games                            # the games the launcher knows
+upp-cli identify &lt;image&gt;                 # which game and release is this?
+upp-cli verify &lt;image&gt;                   # compare with Redump (reads the whole image)
+upp-cli files &lt;image&gt; [dir]              # list the disc's files
+upp-cli add &lt;image|folder&gt;               # add to the library
+upp-cli launch &lt;game id&gt;                 # start the port
+upp-cli install-port &lt;game id&gt; &lt;folder&gt;  # install a port release</code></pre>
+  </article>
+</Page>
+
+<style>
+  figure.frame { margin: 8px 0 28px; }
+  kbd {
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0 6px;
+    background: var(--surface);
+  }
+</style>

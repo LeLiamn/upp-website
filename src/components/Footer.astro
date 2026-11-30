@@ -1,0 +1,84 @@
+---
+import Logo from './Logo.astro';
+import { nav, site, url } from '../site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container grid">
+    <div class="about">
+      <a class="brand" href={url('/')}><Logo size={24} /> <span>{site.name}</span></a>
+      <p>{site.tagline} An independent preservation tool: it never ships game files, and neither does any port it launches.</p>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <ul>
+        {nav.slice(1).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h4>Resources</h4>
+      <ul>
+        <li><a href={site.repo}>Source code</a></li>
+        <li><a href={site.releases}>Releases</a></li>
+        <li><a href={site.docs}>Technical docs</a></li>
+        <li><a href={url('/legal/')}>Legal &amp; ground rules</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container legal">
+    <p>© {year} {site.name} contributors. Game names and trademarks belong to their respective owners; listed projects are not affiliated with or endorsed by them.</p>
+    <p>v{site.version}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 56px 0 28px;
+    font-size: 0.92rem;
+    color: var(--text-soft);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 650;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .about p { max-width: 44ch; color: var(--muted); }
+  h4 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul a { text-decoration: none; }
+  ul a:hover { color: var(--text); }
+  .legal {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 44px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legal p { margin: 0; }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .about { grid-column: 1 / -1; }
+    .legal { flex-direction: column; gap: 8px; }
+  }
+</style>

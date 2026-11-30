@@ -1,0 +1,156 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site';
+
+const toc = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'manifest', label: '1. Write a manifest' },
+  { id: 'contract', label: '2. Read the launch file' },
+  { id: 'runtime', label: '3. Or use upp_runtime' },
+  { id: 'platforms', label: 'New platforms' },
+  { id: 'building', label: 'Building UPP' },
+];
+const doc = (f: string) => `${site.docs}/${f}`;
+---
+<Page
+  title="Developers"
+  eyebrow="For port projects"
+  lead="Bring a decompilation project to the launcher with one JSON file and a small, language-agnostic contract — or link the shared runtime and skip the platform work entirely."
+  toc={toc}
+>
+  <article class="prose">
+    <h2 id="overview">Overview</h2>
+    <p>Three parts, each with a clear job:</p>
+  </article>
+
+  <div class="roles">
+    <div class="card">
+      <Icon name="layers" />
+      <h3>Launcher</h3>
+      <p>Game list, identifying and verifying the disc, options UI, writing <code>launch.json</code>, starting the port.</p>
+    </div>
+    <div class="card">
+      <Icon name="cpu" />
+      <h3>Runtime</h3>
+      <p><code>upp_runtime</code>, linked into each port: window, video, audio, pads, disc and saves, threads, frame pacing.</p>
+    </div>
+    <div class="card">
+      <Icon name="code" />
+      <h3>Game</h3>
+      <p>The decompiled game logic and its graphics, sound and save-format translation. Never touches the OS.</p>
+    </div>
+  </div>
+
+  <article class="prose">
+<pre><code>UnifiedPortProject ──writes──▶ data/sw2e/launch.json
+        │
+        └──starts──▶ sw2epc --launch-file data/sw2e/launch.json
+                       ├─ upp_runtime: main(), window, audio, pads, disc, threads, pacing
+                       └─ game: upp_game_entry() → init / run or frame / shutdown</code></pre>
+    <p>One game per process: a crash in a game never takes the launcher down, and every port still runs on its own for development (<code>--disc &lt;image&gt;</code>).</p>
+
+    <h2 id="manifest">1. Write a manifest</h2>
+    <p>
+      Each game is one file, <code>games/&lt;id&gt;/game.json</code>. It declares the releases the
+      launcher should recognise, how to start the port and which options to show. No launcher code
+      changes are needed.
+    </p>
+<pre><code>{'{'}
+  "schema": 1,
+  "id": "sw2e",
+  "title": "Samurai Warriors 2: Empires",
+  "platform": "ps2",
+  "project": {'{'} "name": "SW2EPC", "url": "…", "status": "in-progress" {'}'},
+  "releases": [{'{'}
+    "id": "eu-1.00", "region": "Europe", "serial": "SLES-54624",
+    "boot_file": "SLES_546.24", "boot_sha1": "346e805e…", "supported": true,
+    "redump": {'{'} "id": 17102, "crc32": "…", "md5": "…", "sha1": "…" {'}'}
+  {'}'}],
+  "port": {'{'}
+    "executable": {'{'} "windows": "sw2epc.exe", "linux": "sw2epc" {'}'},
+    "arguments": ["--launch-file", "${'{'}config{'}'}"],
+    "runtime": "upp"
+  {'}'},
+  "options": [{'{'}
+    "id": "display.widescreen", "type": "bool", "label": "Widescreen (16:9)",
+    "default": false, "status": "planned"
+  {'}'}]
+{'}'}</code></pre>
+    <p>
+      Options always default to the original behaviour, so that “all defaults” plays like the
+      original disc. An option stays <span class="badge badge-amber">planned</span> until the port
+      implements it. Checksums are only added once verified against a real disc or redump.org.
+    </p>
+    <p><a href={doc('game-manifest.md')}>Full manifest reference →</a></p>
+
+    <h2 id="contract">2. Read the launch file</h2>
+    <p>
+      The launcher runs the executable named in the manifest with the listed arguments. These
+      variables are replaced in every argument:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variable</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td><code>${'{'}config{'}'}</code></td><td>Path of the launch file</td></tr>
+          <tr><td><code>${'{'}disc{'}'}</code></td><td>Path of the player's disc image</td></tr>
+          <tr><td><code>${'{'}data_dir{'}'}</code></td><td>The game's writable data folder (saves, logs, caches)</td></tr>
+          <tr><td><code>${'{'}user_dir{'}'}</code></td><td>The launcher's user folder</td></tr>
+          <tr><td><code>${'{'}port_dir{'}'}</code></td><td>Folder of the port executable</td></tr>
+          <tr><td><code>${'{'}game_id{'}'}</code> · <code>${'{'}release{'}'}</code> · <code>${'{'}serial{'}'}</code></td><td>Manifest id, matched release id and serial</td></tr>
+          <tr><td><code>${'{'}launcher_version{'}'}</code></td><td>Version of the launcher</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The recommended form is a single argument pointing at the launch file — a JSON document
+      written just before the port starts, describing the disc, the matched release and every
+      option. A port ships an <code>upp-port.json</code> next to its executable naming its game and
+      version, so the launcher can check it at install time.
+    </p>
+    <p><a href={doc('port-contract.md')}>Full port contract →</a></p>
+
+    <h2 id="runtime">3. Or use <code>upp_runtime</code></h2>
+    <p>
+      Every port needs the same things from the outside world. <code>upp_runtime</code> does them
+      once: a port is then <strong>the game code + the runtime</strong>, linked into one executable.
+      The game only reaches the outside world through the <code>upp_platform</code> table and never
+      includes SDL or an OS header.
+    </p>
+    <ul>
+      <li>PS2 thread model, vblank tick and frame pacing</li>
+      <li>Pads, keyboard mapping, audio output and saves</li>
+      <li>GS emulation level with a CPU reference renderer and a GPU renderer (SDL_GPU)</li>
+      <li>SPU2 sound, MPEG-2 / PSS movie decoding and SPU ADPCM, shared by every port</li>
+      <li>Debug traces: <code>upp-cli gs-trace</code>, <code>upp-cli spu2-trace --wav</code></li>
+    </ul>
+    <p><a href={doc('runtime.md')}>Runtime documentation →</a></p>
+
+    <h2 id="platforms">New platforms</h2>
+    <p>
+      Platforms and image formats are plug-in modules of the core. A new console needs a platform
+      probe that reports its id, serial and boot executable from the disc image.
+      <a href={doc('architecture.md')}>Architecture notes →</a>
+    </p>
+
+    <h2 id="building">Building UPP</h2>
+    <p>CMake 3.24+, a C++20 compiler (MSVC 2022, GCC 12+, Clang 15+) and Git. SDL3, Dear ImGui and nlohmann/json are fetched at configure time.</p>
+<pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release
+
+# Players' package: build/dist/UnifiedPortProject-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.zip
+cmake --build build --target upp_package</code></pre>
+    <p><code>-DUPP_BUILD_GUI=OFF</code> builds only the core, the command line and the tests (no SDL needed).</p>
+  </article>
+</Page>
+
+<style>
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 760px; margin-bottom: 24px; }
+  .roles .card { padding: 22px; }
+  .roles :global(svg) { width: 22px; height: 22px; color: var(--accent); margin-bottom: 12px; }
+  .roles p { margin: 0; font-size: 0.9rem; color: var(--text-soft); }
+  .roles h3 { margin-bottom: 6px; }
+  @media (max-width: 720px) { .roles { grid-template-columns: 1fr; } }
+</style>

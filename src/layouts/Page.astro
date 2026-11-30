@@ -1,0 +1,52 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  description?: string;
+  toc?: { id: string; label: string }[];
+}
+const { title, eyebrow, lead, description, toc } = Astro.props;
+---
+<Base title={title} description={description ?? lead}>
+  <header class="page-head">
+    <div class="container">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
+  </header>
+  <div class={`container page-body ${toc ? 'has-toc' : ''}`}>
+    {toc && (
+      <aside class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ol>
+      </aside>
+    )}
+    <div class="content"><slot /></div>
+  </div>
+</Base>
+
+<style>
+  .page-head {
+    padding: clamp(56px, 8vw, 96px) 0 clamp(36px, 5vw, 56px);
+    border-bottom: 1px solid var(--border);
+    background: var(--glow);
+  }
+  .page-head h1 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
+  .page-head .lead { margin: 0; }
+  .page-body { padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 104px); }
+  .has-toc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 64px; }
+  .toc { position: sticky; top: 100px; align-self: start; font-size: 0.9rem; }
+  .toc p { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+  .toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--border); }
+  .toc a { display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 1px solid transparent; color: var(--text-soft); text-decoration: none; }
+  .toc a:hover { color: var(--text); border-left-color: var(--accent); }
+  .content { min-width: 0; }
+  @media (max-width: 960px) {
+    .has-toc { grid-template-columns: 1fr; gap: 0; }
+    .toc { display: none; }
+  }
+</style>

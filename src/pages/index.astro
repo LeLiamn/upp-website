@@ -7,17 +7,29 @@ import { site, games, url } from '../site';
 
 import shotReady from '../assets/screens/05-ready.png';
 import shotDisc from '../assets/screens/02-disc-added.png';
+import shotReleases from '../assets/screens/09-releases.png';
 import shotOptions from '../assets/screens/06-options.png';
 import shotControls from '../assets/screens/07-controls.png';
 import shotSaves from '../assets/screens/08-saves.png';
 
 const features = [
-  { icon: 'disc', title: 'Recognises your copy', text: 'Reads ISO and BIN/CUE images, finds the platform, serial, version and video mode, and fingerprints the boot executable to tell the exact release — or a modified copy — apart.' },
-  { icon: 'shield', title: 'Verifies your dump', text: 'Optionally compares the whole image with Redump (CRC32, MD5, SHA-1) in the background, so you know you are playing from a good dump.' },
-  { icon: 'sliders', title: 'Options & quality of life', text: 'Each project describes its own options — widescreen, fast loading, 60 Hz — and the launcher hands them to the port at start-up. Upcoming ones are marked planned.' },
-  { icon: 'package', title: 'One-click port install', text: 'Drop a port release on the window. It is checked, copied next to the launcher and updated in place; your saves and options are kept.' },
-  { icon: 'gamepad', title: 'Controls & saves', text: 'Gamepads work out of the box, keyboard keys are remappable, and every save change is backed up first, so nothing is ever lost.' },
-  { icon: 'puzzle', title: 'Any number of projects', text: 'A game is a single JSON manifest. Adding a project needs no launcher code; platforms and image formats are plug-in modules of the core.' },
+  { icon: 'package', title: 'One-gesture port install', text: 'Drop a port release on the window. It is checked, copied next to the launcher and updated in place — saves and options kept.' },
+  { icon: 'gamepad', title: 'Controls & saves', text: 'Gamepads work out of the box, keys are remappable, and every save change is backed up first. Nothing is ever lost.' },
+  { icon: 'puzzle', title: 'Any number of projects', text: 'A game is one JSON manifest. No launcher code to add; platforms and image formats are plug-in modules.' },
+];
+
+const readout = [
+  ['Platform', 'PlayStation 2'],
+  ['Serial', 'SLES-54624 · v1.00'],
+  ['Release', 'Europe (eu-1.00) · PAL'],
+  ['Boot SHA-1', '346e805e…cb55020d'],
+];
+
+const optionPreview = [
+  { label: 'Internal resolution', value: '2×', on: true },
+  { label: 'Vertical sync', value: 'On', on: true },
+  { label: 'Widescreen (16:9)', value: 'planned', on: false },
+  { label: 'Fast loading', value: 'planned', on: false },
 ];
 
 const steps = [
@@ -27,10 +39,12 @@ const steps = [
   { title: 'Press Play', text: 'A green dot means Ready. Check the options, press Play: the port starts with your disc and your settings.' },
 ];
 
-const gallery = [
-  { src: shotOptions, title: 'Options', text: 'Each one explains itself, saved instantly.' },
-  { src: shotControls, title: 'Controls', text: 'Pads just work; keys are remappable.' },
-  { src: shotSaves, title: 'Saves', text: 'Backups before every change.' },
+const tour = [
+  { id: 'copy', label: 'My copy', src: shotReady, text: 'Your disc, its exact release and its dump status, and the installed port.' },
+  { id: 'options', label: 'Options', src: shotOptions, text: 'Every option says what it does. Saved at once, handed to the port when it starts.' },
+  { id: 'controls', label: 'Controls', src: shotControls, text: 'Pads work without setup. Click a key, press the new one; conflicts show in amber.' },
+  { id: 'saves', label: 'Saves', src: shotSaves, text: 'Restore or delete with a backup taken first. Your progress is never at risk.' },
+  { id: 'releases', label: 'Releases', src: shotReleases, text: 'Every release the launcher knows for the game, and which ones the port supports.' },
 ];
 ---
 <Base>
@@ -75,7 +89,31 @@ const gallery = [
         <h2>Everything a port needs around it, done once and done right.</h2>
         <p class="lead">Ports focus on the game. The launcher handles your library, your copy, your settings and your saves — the same way for every project.</p>
       </div>
-      <div class="features">
+      <div class="bento">
+        <article class="feature big">
+          <div class="feature-copy">
+            <div class="feature-icon"><Icon name="disc" /></div>
+            <h3>Knows exactly which copy you own</h3>
+            <p>UPP reads ISO and BIN/CUE images, finds the platform, serial, version and video mode, and fingerprints the boot executable to tell the exact release — or a modified copy — apart. Then, if you want, it checks the whole image against Redump.</p>
+          </div>
+          <div class="readout" aria-label="Example of an identified disc">
+            <div class="readout-head"><span class="dot-ok"></span>Recognised</div>
+            <dl>
+              {readout.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+            </dl>
+            <div class="readout-foot"><Icon name="shield" /> Good dump — matches Redump <span class="muted">CRC32 · MD5 · SHA-1</span></div>
+          </div>
+        </article>
+        <article class="feature tall">
+          <div class="feature-icon"><Icon name="sliders" /></div>
+          <h3>Options &amp; quality of life</h3>
+          <p>Each project declares its options; the launcher shows them and hands them to the port at start-up.</p>
+          <ul class="opt-list" aria-hidden="true">
+            {optionPreview.map((o) => (
+              <li><span>{o.label}</span>{o.on ? <span class="opt-on">{o.value}</span> : <span class="badge badge-amber">{o.value}</span>}</li>
+            ))}
+          </ul>
+        </article>
         {features.map((f) => (
           <article class="feature">
             <div class="feature-icon"><Icon name={f.icon} /></div>
@@ -104,28 +142,60 @@ const gallery = [
         <a class="link-arrow" href={url('/guide/')}>Full walkthrough with screenshots <Icon name="arrow" /></a>
       </div>
       <figure class="frame side-shot">
-        <Image src={shotDisc} alt="A disc image added and identified as Europe SLES-54624 v1.00" widths={[600, 1180]} sizes="(max-width: 900px) 100vw, 560px" />
+        <div class="crop">
+          <Image src={shotDisc} alt="A disc image added and identified as Europe SLES-54624 v1.00" widths={[800, 1240]} sizes="(max-width: 900px) 130vw, 760px" />
+        </div>
       </figure>
     </div>
   </section>
 
-  <!-- Gallery -->
+  <!-- Tour -->
   <section class="section" id="tour">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head center">
         <p class="eyebrow">A closer look</p>
         <h2>One page per game. Everything in its place.</h2>
       </div>
-      <div class="gallery">
-        {gallery.map((g) => (
-          <figure>
-            <div class="frame"><Image src={g.src} alt={`${g.title} page of the launcher`} widths={[480, 960]} sizes="(max-width: 820px) 100vw, 360px" /></div>
-            <figcaption><strong>{g.title}</strong> {g.text}</figcaption>
-          </figure>
+      <div class="tour" data-tour>
+        <div class="tabs" role="tablist" aria-label="Launcher pages">
+          {tour.map((t, i) => (
+            <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+          ))}
+        </div>
+        {tour.map((t, i) => (
+          <div class="tour-panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+            <p class="tour-text">{t.text}</p>
+            <figure class="frame">
+              <Image src={t.src} alt={`${t.label} page of the launcher`} widths={[640, 1240]} sizes="(max-width: 1100px) 100vw, 1000px" />
+            </figure>
+          </div>
         ))}
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-tour]').forEach((root) => {
+      const tabs = [...root.querySelectorAll('[role=tab]')];
+      const select = (tab) => {
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(t));
+        t.addEventListener('keydown', (e) => {
+          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          const n = tabs[(i + d + tabs.length) % tabs.length];
+          select(n); n.focus();
+        });
+      });
+    });
+  </script>
 
   <!-- Games -->
   <section class="section" id="games">
@@ -183,9 +253,9 @@ const gallery = [
         <h2>Preservation, done the clean way.</h2>
       </div>
       <div class="rules">
-        <div class="card"><Icon name="ban" /><h3>No game files. Ever.</h3><p>No executables, assets, disc images or BIOS — not in the launcher, not in any port.</p></div>
-        <div class="card"><Icon name="shield" /><h3>No circumvention</h3><p>No copy-protection bypass and no links to game files. You play from a disc you own.</p></div>
-        <div class="card"><Icon name="check" /><h3>Verified data only</h3><p>Checksums are added to manifests only once verified against a real disc or redump.org.</p></div>
+        <div class="card"><div class="feature-icon"><Icon name="ban" /></div><h3>No game files. Ever.</h3><p>No executables, assets, disc images or BIOS — not in the launcher, not in any port.</p></div>
+        <div class="card"><div class="feature-icon"><Icon name="shield" /></div><h3>No circumvention</h3><p>No copy-protection bypass and no links to game files. You play from a disc you own.</p></div>
+        <div class="card"><div class="feature-icon"><Icon name="check" /></div><h3>Verified data only</h3><p>Checksums are added to manifests only once verified against a real disc or redump.org.</p></div>
       </div>
     </div>
   </section>
@@ -287,18 +357,58 @@ const gallery = [
     border-radius: var(--radius);
     overflow: hidden;
     max-width: 1100px;
-    margin: 48px auto clamp(64px, 9vw, 104px);
+    margin: 48px auto clamp(24px, 4vw, 40px);
     padding: 0;
   }
   .facts div { background: var(--bg); padding: 20px 22px; display: grid; gap: 2px; }
   .facts strong { font-size: 0.98rem; font-weight: 650; }
   .facts span { font-size: 0.85rem; color: var(--muted); }
 
-  .features {
+  .bento {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
   }
+  .big { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .tall { grid-row: span 1; display: flex; flex-direction: column; }
+  .readout {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 0.85rem;
+    overflow: hidden;
+  }
+  .readout-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    color: var(--green);
+    font-size: 0.8rem;
+  }
+  .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .readout dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; padding: 14px 16px; }
+  .readout dt { color: var(--muted); }
+  .readout dd { margin: 0; font-family: var(--mono); font-size: 0.8rem; color: var(--text); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .readout-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--green-soft);
+    color: var(--green);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+  .readout-foot :global(svg) { width: 15px; height: 15px; }
+  .readout-foot .muted { font-weight: 500; margin-left: auto; }
+  .opt-list { list-style: none; padding: 0; margin: auto 0 0; border-top: 1px solid var(--border); padding-top: 6px; }
+  .opt-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.86rem; color: var(--text-soft); }
+  .opt-on { font-family: var(--mono); font-size: 0.78rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); padding: 1px 8px; border-radius: 6px; }
   .feature {
     padding: 28px;
     border: 1px solid var(--border);
@@ -307,18 +417,8 @@ const gallery = [
     transition: border-color 0.2s, transform 0.2s;
   }
   .feature:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-  .feature-icon {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    margin-bottom: 20px;
-  }
-  .feature-icon :global(svg) { width: 22px; height: 22px; }
-  .feature p { color: var(--text-soft); font-size: 0.95rem; margin: 0; }
+  .feature p { color: var(--text-soft); font-size: 0.95rem; margin: 0 0 20px; }
+  .feature p:last-child { margin-bottom: 0; }
 
   .how { background: var(--bg-soft); }
   .how-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
@@ -350,10 +450,46 @@ const gallery = [
   .link-arrow :global(svg) { width: 16px; height: 16px; transition: transform 0.15s; }
   .link-arrow:hover :global(svg) { transform: translateX(3px); }
 
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .gallery figure { margin: 0; }
-  .gallery figcaption { margin-top: 14px; color: var(--muted); font-size: 0.92rem; }
-  .gallery figcaption strong { color: var(--text); margin-right: 4px; }
+  .crop { aspect-ratio: 4 / 3; overflow: hidden; }
+  .crop :global(img) { width: 150%; max-width: none; margin-left: -34%; margin-top: -6.7%; }
+  .section-head.center { margin-inline: auto; text-align: center; }
+  .tour { max-width: 1040px; margin: 0 auto; }
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    position: relative;
+    flex: none;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 12px 16px 14px;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected='true'] { color: var(--text); font-weight: 600; }
+  .tabs button[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .tour-text { text-align: center; color: var(--text-soft); margin: 0 auto 24px; max-width: 60ch; }
+  .tour-panel figure { margin: 0; }
 
   .section-head.row {
     max-width: none;
@@ -389,7 +525,6 @@ const gallery = [
   .t-n { color: var(--amber); }
 
   .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .rules :global(svg) { width: 24px; height: 24px; color: var(--accent); margin-bottom: 16px; }
   .rules p { margin: 0; color: var(--text-soft); font-size: 0.95rem; }
 
   .cta-band { padding: 0 0 clamp(64px, 9vw, 104px); }
@@ -409,15 +544,18 @@ const gallery = [
   .cta-inner p { margin: 0; color: var(--text-soft); }
 
   @media (max-width: 960px) {
-    .features, .rules { grid-template-columns: 1fr 1fr; }
+    .rules { grid-template-columns: 1fr 1fr; }
+    .bento { grid-template-columns: 1fr 1fr; }
+    .big { grid-column: 1 / -1; }
     .how-grid, .dev-grid { grid-template-columns: 1fr; gap: 40px; }
     .facts { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 820px) {
-    .gallery { grid-template-columns: 1fr; }
+    .big { grid-template-columns: 1fr; gap: 24px; }
+    .tabs { justify-content: flex-start; }
   }
   @media (max-width: 640px) {
-    .features, .rules { grid-template-columns: 1fr; }
+    .rules, .bento { grid-template-columns: 1fr; }
     .section-head.row { flex-direction: column; align-items: flex-start; }
     .hero-ctas { width: 100%; }
     .hero-ctas .btn { width: 100%; }
